@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מרתון מדריד — מסלול, קצבים, דופק וג׳לים</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#17202b; --line:#26323f; --txt:#e7eef6; --muted:#90a2b4;
+    --accent:#e63946; --up:#ef6f6c; --down:#5fb27a; --flat:#6aa0d8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+  header{background:linear-gradient(135deg,#b3232f,#e63946);padding:22px 16px;text-align:center}
+  header h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
+  .wrap{max-width:1000px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0e1620;color:var(--txt);font-size:1rem}
+  button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:1.05rem;font-weight:600;cursor:pointer}
+  button:hover{filter:brightness(1.08)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:4px}
+  .stat{background:#0e1620;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:1.25rem;color:#fff}
+  .stat span{font-size:.72rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}
+  th,td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+  .tbl-scroll{max-height:560px;overflow:auto;border-radius:8px}
+  .gel{color:#ffd166;font-weight:700}
+  .land{font-size:.78rem;color:#bcd}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+  svg{width:100%;height:170px;display:block}
+  .legend{font-size:.75rem;color:var(--muted);margin-top:6px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px;vertical-align:middle}
+  h2{font-size:1.05rem;margin:0 0 10px;border-right:3px solid var(--accent);padding-right:8px}
+  .note{font-size:.78rem;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏃 מרתון מדריד — תכנון מירוץ</h1>
+  <p>קצבים מותאמי-שיפוע, אזורי דופק ואסטרטגיית ג׳לים לכל ק״מ במסלול</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>הנתונים שלך</h2>
+    <div class="grid">
+      <div>
+        <label>זמן מטרה (שעה:דקה:שנייה)</label>
+        <input id="goal" value="3:45:00" placeholder="3:45:00">
+      </div>
+      <div>
+        <label>גיל (לחישוב דופק מרבי)</label>
+        <input id="age" type="number" value="35">
+      </div>
+      <div>
+        <label>דופק מרבי (אופציונלי, מדוד)</label>
+        <input id="hrmax" type="number" placeholder="אוטומטי לפי גיל">
+      </div>
+      <div>
+        <label>ג׳ל כל כמה דקות</label>
+        <select id="gelEvery">
+          <option value="20">20 דק׳</option>
+          <option value="25">25 דק׳</option>
+          <option value="30" selected>30 דק׳</option>
+          <option value="40">40 דק׳</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="calc()">חשב תכנית מירוץ</button>
+  </div>
+
+  <div class="card" id="summary" style="display:none">
+    <h2>סיכום</h2>
+    <div class="stats" id="stats"></div>
+    <div class="note" id="paceNote"></div>
+  </div>
+
+  <div class="card" id="profileCard" style="display:none">
+    <h2>פרופיל גבהים</h2>
+    <svg id="profile" viewBox="0 0 1000 170" preserveAspectRatio="none"></svg>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--up)"></span>עלייה</span>
+      <span><span class="dot" style="background:var(--down)"></span>ירידה</span>
+      <span><span class="dot" style="background:var(--flat)"></span>מישור</span>
+      <span>🟡 נקודת ג׳ל</span>
+    </div>
+  </div>
+
+  <div class="card" id="planCard" style="display:none">
+    <h2>תכנית לפי ק״מ</h2>
+    <div class="tbl-scroll">
+      <table id="plan"></table>
+    </div>
+    <div class="note">הקצב מותאם לשיפוע (מאמץ אחיד): איטי יותר בעליות, מהיר יותר בירידות — סך הזמן שווה לזמן המטרה. אזורי הדופק לפי שיטת אחוז מהדופק המרבי.</div>
+  </div>
+</div>
+
+<script>
+// ===== נתוני מסלול מרתון מדריד (גובה במטרים, מסלול גבעי בגובה ~650 מ׳) =====
+// elev[i] = גובה בק"מ i. ציוני דרך לאורך המסלול.
+const elev = [655,650,645,648,640,635,630,638,642,635,628,620,615,622,618,
+              610,600,595,600,592,585,578,575,582,590,585,595,605,600,610,
+              618,612,625,635,630,642,650,645,655,660,652,648,655,658];
+const landmarks = {
+  0:"זינוק · Paseo de la Castellana", 2:"Plaza de Colón", 5:"Puerta de Alcalá",
+  7:"Parque del Retiro", 10:"Atocha", 13:"Madrid Río", 16:"Matadero",
+  21:"חצי מרתון", 24:"Casa de Campo", 27:"Río Manzanares", 30:"Príncipe Pío",
+  32:"Plaza de España", 35:"Gran Vía", 38:"Santiago Bernabéu",
+  40:"עלייה סופית לקסטיינה", 42:"סיום · Cibeles"
+};
+const TOTAL = 42.195;
+
+function parseTime(s){
+  const p = s.trim().split(":").map(Number);
+  if(p.some(isNaN)) return null;
+  if(p.length===3) return p[0]*3600+p[1]*60+p[2];
+  if(p.length===2) return p[0]*60+p[1];
+  return null;
+}
+function fmtTime(sec){
+  sec=Math.round(sec);
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  return (h>0?h+":":"")+String(m).padStart(h>0?2:1,"0")+":"+String(s).padStart(2,"0");
+}
+function fmtPace(sec){ // sec per km -> m:ss
+  sec=Math.round(sec);
+  return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+}
+
+// עלות מאמץ יחסית לפי שיפוע (מודל דמוי-Strava): עליה מאיטה יותר משירידה מזרזת
+function effortFactor(gradePct){
+  if(gradePct>=0) return 1 + gradePct*0.033;          // ~+3.3% זמן לכל 1% עלייה
+  return 1 + Math.max(gradePct,-8)*0.018;             // ~-1.8% זמן לכל 1% ירידה (עד -8%)
+}
+
+function calc(){
+  const goal = parseTime(document.getElementById("goal").value);
+  if(!goal){ alert("זמן מטרה לא תקין. פורמט: 3:45:00"); return; }
+  const age = +document.getElementById("age").value || 35;
+  const hrmax = +document.getElementById("hrmax").value || Math.round(208 - 0.7*age); // Tanaka
+  const gelEvery = +document.getElementById("gelEvery").value * 60; // שניות
+
+  // בניית מקטעים לפי ק"מ
+  const segs=[];
+  for(let i=0;i<elev.length-1;i++){
+    const dist = (i+1<elev.length-1) ? 1 : (TOTAL - i); // המקטע האחרון = 0.195
+    const dEl = elev[i+1]-elev[i];
+    const grade = (dEl/ (dist*1000))*100;
+    segs.push({km:i+1<elev.length-1?i+1:TOTAL, dist, dEl, grade, ef:effortFactor(grade)});
+  }
+  // flat pace כך שסך הזמן = מטרה
+  const sumEff = segs.reduce((a,s)=>a+s.dist*s.ef,0);
+  const flatPace = goal / sumEff; // שניות/ק"מ במישור
+
+  // אזורי דופק (% מ-hrmax)
+  const z=(lo,hi)=>Math.round(hrmax*lo)+"-"+Math.round(hrmax*hi);
+
+  // טבלה
+  let cum=0, cumDist=0, nextGel=gelEvery, gelCount=0;
+  const gelKm=[];
+  let rows=`<tr><th>ק״מ</th><th>שיפוע</th><th>קצב</th><th>זמן מצטבר</th><th>דופק יעד</th><th>ג׳ל</th><th>ציון דרך</th></tr>`;
+  for(const s of segs){
+    const pace = flatPace*s.ef;          // שניות לק"מ
+    const segTime = pace*s.dist;
+    cum += segTime; cumDist += s.dist;
+    // דופק: בסיס Z3 מרתון, גבוה יותר בעליות חדות
+    let hr;
+    if(s.grade>1.5) hr=z(0.86,0.91);
+    else if(s.grade<-1.5) hr=z(0.78,0.84);
+    else hr=z(0.82,0.88);
+    let gelMark="";
+    if(cum>=nextGel){ gelCount++; gelMark=`<span class="gel">🟡 #${gelCount}</span>`; gelKm.push(Math.round(cumDist)); nextGel+=gelEvery; }
+    const gCls = s.grade>0.3?"up":(s.grade<-0.3?"down":"flat");
+    const gArrow = s.grade>0.3?"▲":(s.grade<-0.3?"▼":"—");
+    const kmLabel = (s.km===TOTAL)?"42.2":s.km;
+    const land = landmarks[Math.round(s.km)] ? `<span class="land">${landmarks[Math.round(s.km)]}</span>`:"";
+    rows+=`<tr>
+      <td>${kmLabel}</td>
+      <td class="${gCls}">${gArrow} ${s.grade.toFixed(1)}%</td>
+      <td>${fmtPace(pace)}</td>
+      <td>${fmtTime(cum)}</td>
+      <td>${hr}</td>
+      <td>${gelMark}</td>
+      <td>${land}</td>
+    </tr>`;
+  }
+  document.getElementById("plan").innerHTML=rows;
+
+  // סיכום
+  const avgPace = goal/TOTAL;
+  const gain = elev.reduce((a,e,i)=>i>0&&elev[i]>elev[i-1]?a+(elev[i]-elev[i-1]):a,0);
+  const loss = elev.reduce((a,e,i)=>i>0&&elev[i]<elev[i-1]?a+(elev[i-1]-elev[i]):a,0);
+  document.getElementById("stats").innerHTML=`
+    <div class="stat"><b>${fmtTime(goal)}</b><span>זמן מטרה</span></div>
+    <div class="stat"><b>${fmtPace(avgPace)}</b><span>קצב ממוצע /ק״מ</span></div>
+    <div class="stat"><b>${hrmax}</b><span>דופק מרבי</span></div>
+    <div class="stat"><b>${z(0.82,0.88)}</b><span>אזור דופק מרתון</span></div>
+    <div class="stat"><b>+${gain} מ׳</b><span>סך עלייה</span></div>
+    <div class="stat"><b>-${loss} מ׳</b><span>סך ירידה</span></div>
+    <div class="stat"><b>${gelCount}</b><span>ג׳לים סה״כ</span></div>`;
+  document.getElementById("paceNote").innerHTML=
+    `טווח קצבים מותאם: <b>${fmtPace(flatPace*effortFactor(-3))}</b> (ירידה) עד <b>${fmtPace(flatPace*effortFactor(3))}</b> (עלייה).
+     ג׳ל כל ${gelEvery/60} דק׳ → בערך בק״מ: ${gelKm.join(", ")}. שתייה בכל תחנה (~כל 5 ק״מ).`;
+
+  drawProfile(gelKm);
+  document.getElementById("summary").style.display="block";
+  document.getElementById("profileCard").style.display="block";
+  document.getElementById("planCard").style.display="block";
+}
+
+function drawProfile(gelKm){
+  const W=1000,H=170,pad=20;
+  const min=Math.min(...elev), max=Math.max(...elev);
+  const x=i=> pad + (i/(elev.length-1))*(W-2*pad);
+  const y=v=> H-pad - ((v-min)/(max-min))*(H-2*pad);
+  let path=`M ${x(0)} ${y(elev[0])}`;
+  elev.forEach((v,i)=> path+=` L ${x(i)} ${y(v)}`);
+  let area=path+` L ${x(elev.length-1)} ${H-pad} L ${x(0)} ${H-pad} Z`;
+  let gels="";
+  gelKm.forEach(k=>{ if(k<elev.length) gels+=`<circle cx="${x(k)}" cy="${y(elev[k])}" r="4" fill="#ffd166"/>`; });
+  document.getElementById("profile").innerHTML=`
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e63946" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#e63946" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#g)"/>
+    <path d="${path}" fill="none" stroke="#e63946" stroke-width="2"/>
+    <text x="${pad}" y="14" fill="#90a2b4" font-size="11">${max} מ׳</text>
+    <text x="${pad}" y="${H-6}" fill="#90a2b4" font-size="11">${min} מ׳</text>
+    ${gels}`;
+}
+
+calc();
+</script>
+</body>
+</html>
