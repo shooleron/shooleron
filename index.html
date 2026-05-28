@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מרתון מדריד — מסלול, קצבים, דופק וג׳לים</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c232d; --line:#2a313b;
+    --txt:#e6edf3; --muted:#9aa7b4; --acc:#ff5a3c; --acc2:#3fb6ff;
+    --up:#ff7a59; --down:#4fd08a; --warn:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Hebrew",sans-serif;
+    line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:860px;margin:0 auto;padding:16px}
+  header h1{font-size:1.45rem;margin:0 0 4px}
+  header p{margin:0;color:var(--muted);font-size:.9rem}
+  .badge{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:1px 8px;font-size:.8rem;font-weight:700}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+  .panel h2{font-size:1.05rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+  input[type=number],input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);border-radius:9px;padding:9px 10px;font-size:1rem;font-variant-numeric:tabular-nums}
+  input:focus{outline:none;border-color:var(--acc2)}
+  .row2{display:flex;gap:8px}
+  .row2>div{flex:1}
+  .hint{font-size:.72rem;color:var(--muted);margin-top:4px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .card .k{font-size:.72rem;color:var(--muted)}
+  .card .v{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .card .u{font-size:.72rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:.86rem;white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:.74rem;position:sticky;top:0;background:var(--panel)}
+  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  td.up{color:var(--up)} td.down{color:var(--down)}
+  .pace{font-weight:800}
+  .gelrow td{background:rgba(255,209,102,.08)}
+  .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:700}
+  .pill.up{background:rgba(255,122,89,.18);color:var(--up)}
+  .pill.down{background:rgba(79,208,138,.18);color:var(--down)}
+  .pill.flat{background:rgba(154,167,180,.15);color:var(--muted)}
+  button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;
+    padding:9px 12px;font-size:.9rem;cursor:pointer}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+  button:hover{border-color:var(--acc2)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+  .note{font-size:.78rem;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);
+    border-radius:10px;padding:9px 11px;margin-top:10px}
+  details summary{cursor:pointer;color:var(--acc2);font-size:.85rem}
+  .zone{display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;margin-bottom:5px;font-size:.85rem}
+  .z-target{outline:2px solid var(--acc)}
+  .src{font-size:.74rem;color:var(--muted);margin-top:8px;word-break:break-word}
+  .src a{color:var(--acc2)}
+  .lm{font-size:.8rem;color:var(--muted);display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+  .lm b{color:var(--txt);min-width:54px;display:inline-block}
+  @media print{body{background:#fff;color:#000}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏃 מרתון מדריד — קצבים, דופק וג׳לים</h1>
+    <p><span class="badge">Zurich Maratón de Madrid</span> תכנון לפי מאמץ אחיד על מסלול גלי (42.195 ק״מ)</p>
+  </header>
+
+  <section class="panel">
+    <h2>⚙️ הנתונים שלך</h2>
+    <div class="grid">
+      <div>
+        <label>יעד זמן סיום</label>
+        <div class="row2">
+          <div><input type="number" id="goalH" min="2" max="7" value="4"><div class="hint">שעות</div></div>
+          <div><input type="number" id="goalM" min="0" max="59" value="0"><div class="hint">דקות</div></div>
+        </div>
+      </div>
+      <div>
+        <label>דופק מקסימלי (bpm)</label>
+        <input type="number" id="maxHR" min="120" max="220" value="185">
+        <div class="hint">אם ידוע — שדה הבא משתמש בו</div>
+      </div>
+      <div>
+        <label>דופק מנוחה (bpm) — לא חובה</label>
+        <input type="number" id="restHR" min="30" max="100" value="55">
+        <div class="hint">למילוי → חישוב לפי קרבונן</div>
+      </div>
+      <div>
+        <label>אזור דופק יעד למרתון (% )</label>
+        <div class="row2">
+          <div><input type="number" id="hrLow" min="60" max="100" value="78"><div class="hint">תחתון</div></div>
+          <div><input type="number" id="hrHigh" min="60" max="100" value="88"><div class="hint">עליון</div></div>
+        </div>
+      </div>
+      <div>
+        <label>פחמימות לשעה (גרם)</label>
+        <input type="number" id="carbHr" min="0" max="120" value="60">
+        <div class="hint">מתחילים ~40, מנוסים 60–90</div>
+      </div>
+      <div>
+        <label>פחמימה בג׳ל בודד (גרם)</label>
+        <input type="number" id="gelCarb" min="10" max="60" value="25">
+        <div class="hint">בדקו על העטיפה</div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="primary" id="calc">חשב מחדש</button>
+      <label class="btns" style="margin:0">
+        <button type="button" id="gpxBtn">📂 ייבוא מסלול GPX רשמי</button>
+        <input type="file" id="gpx" accept=".gpx,application/gpx+xml" style="display:none">
+      </label>
+      <button id="reset">איפוס מסלול ברירת מחדל</button>
+      <button onclick="window.print()">🖨️ הדפסה</button>
+    </div>
+    <div class="note" id="src">פרופיל הגובה המובנה הוא <b>קירוב</b> לפי מאפייני המסלול (מתון–גלי, ~660–700 מ׳ מעל הים, ~400 מ׳ טיפוס מצטבר). לדיוק מלא ייבאו את קובץ ה־GPX הרשמי מאתר המרוץ — הקצבים יחושבו מחדש לפי הגבהים האמיתיים.</div>
+  </section>
+
+  <section class="panel">
+    <h2>📊 סיכום התוכנית</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="panel">
+    <h2>⛰️ פרופיל גובה ומסלול</h2>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><i style="background:var(--acc2)"></i>גובה (מ׳)</span>
+      <span><i style="background:var(--warn)"></i>נקודת ג׳ל</span>
+      <span>קו אנכי = ציון דרך</span>
+    </div>
+    <details style="margin-top:10px"><summary>ציוני דרך עיקריים (מיקומי ק״מ מקורבים)</summary>
+      <div id="landmarks" style="margin-top:8px"></div>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2>🏁 קצבים לכל שלב (5 ק״מ)</h2>
+    <div class="note">הרעיון: שומרים על <b>דופק/מאמץ קבוע</b> — הקצב משתנה עם השיפוע. עולים לאט, מנצלים ירידות. הטבלה כבר עושה את החישוב בשבילכם.</div>
+    <div class="tscroll"><table id="splits"></table></div>
+    <details style="margin-top:10px"><summary>פירוט מלא לכל קילומטר</summary>
+      <div class="tscroll" style="margin-top:8px"><table id="kmtable"></table></div>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2>❤️ אזורי דופק</h2>
+    <div class="note" id="hrnote"></div>
+    <div id="zones"></div>
+  </section>
+
+  <section class="panel">
+    <h2>🍯 תזונה וג׳לים</h2>
+    <div class="note" id="fuelsum"></div>
+    <div class="tscroll"><table id="fuel"></table></div>
+    <div class="hint" style="margin-top:8px">שתייה: ~400–700 מ״ל נוזלים לשעה, לגימות קטנות בכל תחנת מים. בחום הוסיפו אלקטרוליטים/מלח. אל תנסו דבר חדש ביום המרוץ.</div>
+  </section>
+
+  <div class="src">
+    מקורות מסלול:
+    <a href="https://rocknrollmadridrun.com/course/?lang=en">האתר הרשמי — Course (GPX/PDF)</a> ·
+    <a href="https://www.strava.com/routes/3187715141971903306">Strava route (414 מ׳ טיפוס)</a> ·
+    <a href="https://marathon-index.com/races/madrid-marathon/course/">Marathon Index</a> ·
+    <a href="https://snaprace.app/blog/en/madrid-marathon-2026-complete-guide-to-registration-route-and-training-tips/">SnapRace Guide 2026</a><br>
+    אזהרה: כלי לתכנון אימון/מרוץ בלבד, אינו ייעוץ רפואי. בעיות בריאות/דופק — היוועצו ברופא.
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ---- פרופיל גובה מובנה (קירוב) — גבהים מוחלטים במטרים לכל ק״מ ----
+// מבוסס על מאפייני המסלול: זינוק קסטיאנה גבוה → פלאסה דה קסטיא → ירידה למרכז ההיסטורי → גלי → טיפוס חזרה לסיום ברקולטוס.
+const BUILTIN = [
+  700,710,718,712,700,688,678,672,666,660,655, // 0-10
+  650,648,645,650,658,650,642,635,628,620,      // 11-20
+  615,622,632,640,634,626,632,642,652,645,      // 21-30
+  638,648,660,672,682,690,696,702,698,690,      // 31-40
+  680,668                                        // 41-42
+];
+// נקודת הסיום בק״מ 42.195
+const BUILTIN_FINISH = 665;
+
+// ציוני דרך מקורבים (ק״מ → שם)
+const LANDMARKS = [
+  [0,"זינוק — Paseo de la Castellana (Pl. Gregorio Marañón)"],
+  [2,"Plaza de Castilla / אזור Bernabéu (הנק׳ הגבוהה בצפון)"],
+  [6,"שכונת Salamanca — ירידה למרכז"],
+  [13,"Gran Vía · Callao · Puerta del Sol"],
+  [15,"Plaza Mayor · Congreso · מזרקת Neptuno"],
+  [21,"אזור מערבי נמוך (לכיוון הנהר/Casa de Campo)"],
+  [33,"תחילת הטיפוס הארוך חזרה צפונה"],
+  [38,"הטיפוס הקשה בחזרה ל-Castellana"],
+  [42.195,"סיום — Paseo de Recoletos (בין Cibeles ל-Colón)"]
+];
+
+// פרופיל פעיל: מערך נקודות מצטברות {d: מטר, e: גובה מ׳}
+let PROFILE = builtinProfile();
+let usingGPX = false;
+
+function builtinProfile(){
+  const pts = BUILTIN.map((e,i)=>({d:i*1000, e}));
+  pts.push({d:42195, e:BUILTIN_FINISH});
+  return pts;
+}
+
+// ---- עזרי פורמט ----
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+function clock(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h+":"+pad(m)+":"+pad(sec);}
+function pace(s){s=Math.round(s);const m=Math.floor(s/60),sec=s%60;return m+":"+pad(sec);}
+
+// ---- מודל קצב לפי שיפוע (מאמץ אחיד, מכויל אמפירית) ----
+// עלייה: ~3.3% האטה לכל 1% שיפוע. ירידה: ~1.8% תועלת לכל 1% (עד 8%), ומעבר לכך בלימה מוסיפה עלות.
+function gradeFactor(gradePct){
+  if(gradePct >= 0) return 1 + gradePct*0.033;
+  const g = -gradePct;
+  const benefit = Math.min(g,8)*0.018;
+  const brake = Math.max(0,g-8)*0.02;
+  return 1 - benefit + brake;
+}
+
+// ---- חישוב מקטעים ----
+function computeSegments(profile, goalSec){
+  const seg=[];
+  let weight=0;
+  for(let i=1;i<profile.length;i++){
+    const dM = profile[i].d - profile[i-1].d;
+    if(dM<=0) continue;
+    const dKm = dM/1000;
+    const dE = profile[i].e - profile[i-1].e;
+    const gradePct = (dE/dM)*100;
+    const f = gradeFactor(gradePct);
+    weight += dKm*f;
+    seg.push({fromKm:profile[i-1].d/1000, toKm:profile[i].d/1000, dKm, dE, gradePct, f});
+  }
+  const flatPace = goalSec/weight; // שניות לק״מ שווה־מישור
+  let cum=0;
+  for(const s of seg){
+    s.paceSec = flatPace*s.f;       // קצב יעד למקטע (שנ׳/ק״מ)
+    s.timeSec = s.dKm*s.paceSec;
+    cum += s.timeSec;
+    s.cumSec = cum;
+  }
+  return {seg, flatPace, total:cum, weight};
+}
+
+// המרת זמן מרוץ → ק״מ (אינטרפולציה הפוכה)
+function kmAtTime(seg,t){
+  if(t<=0) return 0;
+  let prevCum=0;
+  for(const s of seg){
+    if(t<=s.cumSec){
+      const frac=(t-prevCum)/s.timeSec;
+      return s.fromKm + frac*(s.toKm-s.fromKm);
+    }
+    prevCum=s.cumSec;
+  }
+  return seg[seg.length-1].toKm;
+}
+
+// ---- GPX ----
+function haversine(a,b){
+  const R=6371000, toR=Math.PI/180;
+  const dLat=(b.lat-a.lat)*toR, dLon=(b.lon-a.lon)*toR;
+  const la1=a.lat*toR, la2=b.lat*toR;
+  const x=Math.sin(dLat/2)**2 + Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function parseGPX(text){
+  const xml=new DOMParser().parseFromString(text,"application/xml");
+  let nodes=[...xml.getElementsByTagName("trkpt")];
+  if(!nodes.length) nodes=[...xml.getElementsByTagName("rtept")];
+  if(!nodes.length) return null;
+  const raw=nodes.map(p=>({
+    lat:+p.getAttribute("lat"), lon:+p.getAttribute("lon"),
+    e:parseFloat(p.getElementsByTagName("ele")[0]?.textContent || "NaN")
+  })).filter(p=>isFinite(p.lat)&&isFinite(p.lon));
+  if(raw.length<2) return null;
+  // מרחק מצטבר
+  let d=0; const cum=[{d:0,e:raw[0].e}];
+  for(let i=1;i<raw.length;i++){ d+=haversine(raw[i-1],raw[i]); cum.push({d,e:raw[i].e}); }
+  // החלקת גובה + דגימה מחדש לכל 1 ק״מ (להפחתת רעש GPS)
+  const total=d;
+  const haveEle = cum.every(p=>isFinite(p.e));
+  if(!haveEle) return null;
+  const pts=[]; let j=0;
+  for(let dist=0; dist<total; dist+=1000){
+    while(j<cum.length-1 && cum[j+1].d<dist) j++;
+    const a=cum[j], b=cum[Math.min(j+1,cum.length-1)];
+    const frac=b.d>a.d?(dist-a.d)/(b.d-a.d):0;
+    pts.push({d:dist, e:a.e+frac*(b.e-a.e)});
+  }
+  pts.push({d:total, e:cum[cum.length-1].e});
+  return pts;
+}
+
+// ---- רינדור ----
+function render(){
+  const goalSec=(+$("goalH").value||0)*3600 + (+$("goalM").value||0)*60;
+  const {seg,flatPace,total}=computeSegments(PROFILE,goalSec);
+
+  // טיפוס/ירידה מצטברים + טווח גובה
+  let gain=0,loss=0,minE=Infinity,maxE=-Infinity;
+  for(const p of PROFILE){minE=Math.min(minE,p.e);maxE=Math.max(maxE,p.e);}
+  for(const s of seg){ if(s.dE>0) gain+=s.dE; else loss-=s.dE; }
+  const distKm=PROFILE[PROFILE.length-1].d/1000;
+
+  // ---- ג׳לים: מתי ואיפה ----
+  const carbHr=+$("carbHr").value||0, gelCarb=+$("gelCarb").value||25;
+  let gels=[];
+  if(carbHr>0 && gelCarb>0){
+    const gph=carbHr/gelCarb;             // ג׳לים לשעה
+    const interval=3600/gph;              // שניות בין ג׳לים
+    let t=interval, n=1, carbs=0;
+    while(t < total-600){                 // ללא ג׳ל ב-10 הדק׳ האחרונות
+      carbs+=gelCarb;
+      gels.push({n, t, km:kmAtTime(seg,t), carbs});
+      n++; t+=interval;
+    }
+  }
+
+  // ---- כרטיסי סיכום ----
+  const avgPace = goalSec/distKm;
+  $("cards").innerHTML = card("זמן סיום יעד",clock(goalSec),"")
+    + card("קצב ממוצע",pace(avgPace),"דק׳/ק״מ")
+    + card("קצב מישור שקול",pace(flatPace),"דק׳/ק״מ")
+    + card("טיפוס מצטבר","+"+Math.round(gain),"מ׳")
+    + card("ירידה מצטברת","-"+Math.round(loss),"מ׳")
+    + card("טווח גובה",Math.round(minE)+"–"+Math.round(maxE),"מ׳")
+    + card("ג׳לים בסה״כ",gels.length,"יח׳")
+    + card("פחמ׳ סה״כ",gels.length*gelCarb,"גרם");
+
+  // ---- גרף ----
+  $("chart").innerHTML = chartSVG(PROFILE,minE,maxE,distKm,gels);
+
+  // ---- ציוני דרך ----
+  $("landmarks").innerHTML = LANDMARKS.map(([km,t])=>
+    `<div class="lm"><b>${km} ק״מ</b><span>${t}</span></div>`).join("");
+
+  // ---- טבלת 5 ק״מ ----
+  renderSplits(seg,goalSec,gels);
+  // ---- טבלת ק״מ מלאה ----
+  renderKm(seg);
+
+  // ---- דופק ----
+  renderHR();
+
+  // ---- תזונה ----
+  renderFuel(gels,carbHr,gelCarb,total);
+}
+
+function card(k,v,u){return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`;}
+
+function trend(dE){
+  if(dE>4) return `<span class="pill up">▲ +${Math.round(dE)}מ׳</span>`;
+  if(dE<-4) return `<span class="pill down">▼ ${Math.round(dE)}מ׳</span>`;
+  return `<span class="pill flat">≈ ${Math.round(dE)}מ׳</span>`;
+}
+
+function renderSplits(seg,goalSec,gels){
+  // קיבוץ ל-5 ק״מ
+  const groups=[];
+  for(const s of seg){
+    const bucket=Math.floor(s.fromKm/5);
+    groups[bucket]=groups[bucket]||{from:bucket*5,to:bucket*5,dKm:0,dE:0,timeSec:0,cumSec:0};
+    const g=groups[bucket];
+    g.to=s.toKm; g.dKm+=s.dKm; g.dE+=s.dE; g.timeSec+=s.timeSec; g.cumSec=s.cumSec;
+  }
+  let html="<tr><th>שלב</th><th>שטח</th><th>קצב יעד</th><th>זמן שלב</th><th>שעון מרוץ</th><th>ג׳ל</th></tr>";
+  for(const g of groups){
+    if(!g) continue;
+    const p=g.timeSec/g.dKm;
+    const gelHere = gels.filter(x=>x.km>g.from-1e-6 && x.km<=g.to+1e-6).map(x=>"#"+x.n).join(", ");
+    html+=`<tr class="${gelHere?'gelrow':''}">
+      <td>${g.from.toFixed(0)}–${g.to.toFixed(g.to%1?2:0)} ק״מ</td>
+      <td>${trend(g.dE)}</td>
+      <td class="pace">${pace(p)}</td>
+      <td>${pace(g.timeSec)}</td>
+      <td>${clock(g.cumSec)}</td>
+      <td>${gelHere?'🍯 '+gelHere:'—'}</td></tr>`;
+  }
+  $("splits").innerHTML=html;
+}
+
+function renderKm(seg){
+  let html="<tr><th>ק״מ</th><th>שיפוע</th><th>Δגובה</th><th>קצב יעד</th><th>שעון</th></tr>";
+  for(const s of seg){
+    const cls = s.gradePct>0.5?"up":s.gradePct<-0.5?"down":"";
+    html+=`<tr>
+      <td>${s.fromKm.toFixed(0)}–${s.toKm.toFixed(s.toKm%1?2:0)}</td>
+      <td class="${cls}">${s.gradePct>0?'+':''}${s.gradePct.toFixed(1)}%</td>
+      <td class="${cls}">${s.dE>0?'+':''}${Math.round(s.dE)}</td>
+      <td class="pace">${pace(s.paceSec)}</td>
+      <td>${clock(s.cumSec)}</td></tr>`;
+  }
+  $("kmtable").innerHTML=html;
+}
+
+function renderHR(){
+  const max=+$("maxHR").value||0, rest=+$("restHR").value||0;
+  const useK = rest>0 && rest<max;
+  const bpm = pct => useK ? Math.round(rest + pct/100*(max-rest)) : Math.round(pct/100*max);
+  $("hrnote").innerHTML = useK
+    ? `חישוב לפי שיטת <b>קרבונן</b> (דופק רזרבה): מקס ${max} · מנוחה ${rest}.`
+    : `חישוב לפי <b>אחוז מהדופק המקסימלי</b> (${max}). למלא דופק מנוחה לחישוב מדויק יותר.`;
+  const lo=+$("hrLow").value, hi=+$("hrHigh").value;
+  const Z=[["Z1 התאוששות","50–60%",50,60],["Z2 קל/אירובי","60–70%",60,70],
+    ["Z3 טמפו","70–80%",70,80],["Z4 סף","80–90%",80,90],["Z5 מקסימום","90–100%",90,100]];
+  const colors=["#4fd08a","#3fb6ff","#ffd166","#ff7a59","#ff5a3c"];
+  let html=`<div class="zone z-target" style="background:rgba(255,90,60,.16)">
+    <span><b>יעד מרתון (${lo}–${hi}%)</b></span><span><b>${bpm(lo)}–${bpm(hi)} bpm</b></span></div>`;
+  Z.forEach((z,i)=>{
+    const tgt = z[2]<hi && z[3]>lo;
+    html+=`<div class="zone ${tgt?'z-target':''}" style="background:${colors[i]}22">
+      <span>${z[0]} <span style="color:var(--muted)">(${z[1]})</span></span>
+      <span>${bpm(z[2])}–${bpm(z[3])} bpm</span></div>`;
+  });
+  $("zones").innerHTML=html;
+}
+
+function renderFuel(gels,carbHr,gelCarb,total){
+  const hrs=total/3600;
+  $("fuelsum").innerHTML = gels.length
+    ? `יעד ~<b>${carbHr} גרם פחמימה/שעה</b> → ${gels.length} ג׳לים (×${gelCarb}ג׳) על פני ${clock(total)}. קחו ג׳ל עם לגימת מים, לא יחד עם משקה איזוטוני מרוכז.`
+    : `הזינו פחמימות/שעה וגודל ג׳ל כדי לקבל לוח זמנים.`;
+  let html="<tr><th>#</th><th>שעון מרוץ</th><th>בערך בק״מ</th><th>פחמ׳ מצטבר</th></tr>";
+  for(const g of gels){
+    html+=`<tr><td>🍯 ${g.n}</td><td>${pace(g.t)} (${clock(g.t)})</td>
+      <td>~${g.km.toFixed(1)}</td><td>${g.carbs} גרם</td></tr>`;
+  }
+  $("fuel").innerHTML=html;
+}
+
+function chartSVG(profile,minE,maxE,distKm,gels){
+  const W=820,H=200,padX=8,padTop=14,padBot=22;
+  const x = d => padX + (d/(distKm*1000))*(W-2*padX);
+  const span = Math.max(1,maxE-minE);
+  const y = e => padTop + (1-(e-minE)/span)*(H-padTop-padBot);
+  let line="", area="";
+  profile.forEach((p,i)=>{ const X=x(p.d).toFixed(1),Y=y(p.e).toFixed(1);
+    line += (i?"L":"M")+X+" "+Y+" "; });
+  area = `M${x(0).toFixed(1)} ${(H-padBot)} `+line+`L${x(profile[profile.length-1].d).toFixed(1)} ${(H-padBot)} Z`;
+  // קווי ק״מ
+  let ticks="";
+  for(let k=5;k<distKm;k+=5){
+    const X=x(k*1000).toFixed(1);
+    ticks+=`<line x1="${X}" y1="${padTop}" x2="${X}" y2="${H-padBot}" stroke="#2a313b" stroke-width="1"/>
+            <text x="${X}" y="${H-6}" fill="#9aa7b4" font-size="10" text-anchor="middle">${k}</text>`;
+  }
+  // ציוני דרך
+  let lm="";
+  for(const [km] of LANDMARKS){
+    if(km<=0||km>=distKm) continue;
+    const X=x(km*1000).toFixed(1);
+    lm+=`<line x1="${X}" y1="${padTop}" x2="${X}" y2="${H-padBot}" stroke="#ff5a3c" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>`;
+  }
+  // ג׳לים
+  let gp="";
+  gels.forEach(g=>{ const X=x(g.km*1000), e=interpE(profile,g.km*1000);
+    gp+=`<circle cx="${X.toFixed(1)}" cy="${y(e).toFixed(1)}" r="3.5" fill="#ffd166" stroke="#0e1116"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:200px">
+    ${ticks}${lm}
+    <path d="${area}" fill="rgba(63,182,255,.15)"/>
+    <path d="${line}" fill="none" stroke="#3fb6ff" stroke-width="2"/>
+    ${gp}
+    <text x="${padX}" y="${padTop-2}" fill="#9aa7b4" font-size="10">${Math.round(maxE)} מ׳</text>
+    <text x="${padX}" y="${H-padBot-2}" fill="#9aa7b4" font-size="10">${Math.round(minE)} מ׳</text>
+  </svg>`;
+}
+function interpE(profile,d){
+  for(let i=1;i<profile.length;i++){
+    if(d<=profile[i].d){
+      const a=profile[i-1],b=profile[i];
+      const f=b.d>a.d?(d-a.d)/(b.d-a.d):0;
+      return a.e+f*(b.e-a.e);
+    }
+  }
+  return profile[profile.length-1].e;
+}
+
+// ---- אירועים ----
+$("calc").addEventListener("click",render);
+["goalH","goalM","maxHR","restHR","hrLow","hrHigh","carbHr","gelCarb"]
+  .forEach(id=>$(id).addEventListener("change",render));
+$("gpxBtn").addEventListener("click",()=>$("gpx").click());
+$("gpx").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const pts=parseGPX(r.result);
+    if(!pts){ alert("לא נמצאו נתוני גובה תקינים בקובץ ה-GPX."); return; }
+    PROFILE=pts; usingGPX=true;
+    $("src").innerHTML = `✅ נטען מסלול מ-GPX: ${(pts[pts.length-1].d/1000).toFixed(2)} ק״מ, ${pts.length} נקודות. הקצבים חושבו מהגבהים האמיתיים.`;
+    render();
+  };
+  r.readAsText(f);
+});
+$("reset").addEventListener("click",()=>{
+  PROFILE=builtinProfile(); usingGPX=false;
+  $("gpx").value="";
+  $("src").innerHTML='פרופיל הגובה המובנה הוא <b>קירוב</b> לפי מאפייני המסלול. לדיוק מלא ייבאו GPX רשמי.';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
