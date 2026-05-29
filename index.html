@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מרתון מדריד — מתכנן קצבים, דופק וג׳לים</title>
+<style>
+  :root{
+    --red:#c1272d;       /* Madrid red */
+    --gold:#e8a33d;
+    --ink:#1d2330;
+    --muted:#5b6472;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --line:#e3e8f0;
+    --up:#c1272d;
+    --down:#2e7d57;
+    --flat:#5b6472;
+    --accent:#1b3a6b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:"Segoe UI",Rubik,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;
+  }
+  header{
+    background:linear-gradient(120deg,var(--accent),#0f2547);
+    color:#fff;padding:26px 18px 30px;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  header h1{margin:0 0 6px;font-size:1.7rem}
+  header .sub{opacity:.92;font-size:.98rem}
+  .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .fact{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    border-radius:10px;padding:8px 12px;font-size:.85rem}
+  .fact b{display:block;font-size:1.05rem}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,30,60,.05)}
+  .card h2{margin:0 0 14px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--red)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;
+    font-size:1rem;font-family:inherit;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .presets button{border:1px solid var(--line);background:#fff;border-radius:20px;
+    padding:6px 14px;cursor:pointer;font-size:.85rem;font-family:inherit;transition:.15s}
+  .presets button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+  .stat{background:var(--bg);border-radius:11px;padding:14px;text-align:center}
+  .stat .v{font-size:1.45rem;font-weight:700;color:var(--accent)}
+  .stat .l{font-size:.78rem;color:var(--muted);margin-top:3px}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+  th{background:#f0f3f9;color:var(--muted);font-size:.76rem;text-transform:none;position:sticky;top:0}
+  td.name{text-align:right;font-weight:600;min-width:160px}
+  .num{direction:ltr;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:.72rem;font-weight:700;color:#fff}
+  .b-up{background:var(--up)} .b-down{background:var(--down)} .b-flat{background:var(--flat)}
+  .gelcell{color:var(--gold);font-weight:700}
+  .tablewrap{overflow-x:auto}
+  .chartwrap{width:100%;overflow:hidden}
+  svg{width:100%;height:auto;display:block}
+  .notes li{margin-bottom:7px}
+  .notes{padding-right:18px;margin:0}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted);margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+  footer{font-size:.78rem;color:var(--muted);text-align:center;padding:20px}
+  footer a{color:var(--accent)}
+  .hint{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .mode-toggle{display:flex;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:10px}
+  .mode-toggle button{flex:1;border:0;background:#fff;padding:9px;cursor:pointer;font-family:inherit;font-size:.88rem}
+  .mode-toggle button.active{background:var(--accent);color:#fff}
+  @media(max-width:560px){header h1{font-size:1.35rem}.stat .v{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🏃 מרתון מדריד — מתכנן קצבים, דופק וג׳לים</h1>
+    <div class="sub">Zurich Rock ’n’ Roll Running Series Madrid · 26 באפריל 2026 · 42.195 ק״מ</div>
+    <div class="facts">
+      <div class="fact"><b>~350–400 מ׳</b>עלייה מצטברת</div>
+      <div class="fact"><b>~600–710 מ׳</b>גובה מעל פני הים</div>
+      <div class="fact"><b>חצי ראשון יורד</b>חצי שני מטפס</div>
+      <div class="fact"><b>ק״מ 36–39</b>"הקיר" — עליית קסטיינה</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="card">
+    <h2><span class="dot"></span>הגדרת היעד</h2>
+    <div class="mode-toggle" id="modeToggle">
+      <button data-mode="time" class="active">לפי זמן סיום</button>
+      <button data-mode="pace">לפי קצב ממוצע</button>
+    </div>
+    <div class="grid">
+      <div id="timeField">
+        <label>זמן סיום יעד (שעות:דקות:שניות)</label>
+        <input id="goalTime" type="text" value="3:45:00" inputmode="numeric" placeholder="3:45:00">
+      </div>
+      <div id="paceField" style="display:none">
+        <label>קצב ממוצע יעד (דקות:שניות לק״מ)</label>
+        <input id="goalPace" type="text" value="5:20" inputmode="numeric" placeholder="5:20">
+      </div>
+      <div>
+        <label>דופק מקסימלי (פעימות/דקה)</label>
+        <input id="maxHR" type="number" value="185" min="120" max="220">
+      </div>
+      <div>
+        <label>דופק מנוחה (לא חובה)</label>
+        <input id="restHR" type="number" value="" min="30" max="100" placeholder="לדיוק גבוה">
+      </div>
+      <div>
+        <label>פחמימות לשעה (גרם)</label>
+        <select id="carbsHr">
+          <option value="30">30 — מינימלי</option>
+          <option value="45">45</option>
+          <option value="60" selected>60 — מומלץ</option>
+          <option value="75">75</option>
+          <option value="90">90 — מתקדם</option>
+        </select>
+      </div>
+      <div>
+        <label>פחמימות בג׳ל בודד (גרם)</label>
+        <input id="gelCarbs" type="number" value="22" min="10" max="50">
+      </div>
+    </div>
+    <div class="presets" id="presets">
+      <button data-t="2:59:00">סאב-3</button>
+      <button data-t="3:15:00">3:15</button>
+      <button data-t="3:30:00">3:30</button>
+      <button data-t="3:45:00">3:45</button>
+      <button data-t="4:00:00">4:00</button>
+      <button data-t="4:30:00">4:30</button>
+      <button data-t="5:00:00">5:00</button>
+    </div>
+    <div class="hint">החישוב מתעדכן אוטומטית. הקצבים מותאמים לשיפוע כך שהמאמץ נשאר אחיד — והממוצע המשוקלל שווה בדיוק לזמן היעד.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>סיכום</h2>
+    <div class="summary" id="summary"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>פרופיל המסלול וג׳לים</h2>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--up)"></span>עלייה</span>
+      <span><span class="sw" style="background:var(--down)"></span>ירידה</span>
+      <span><span class="sw" style="background:var(--gold)"></span>נקודת ג׳ל</span>
+      <span>▲ חצי מרתון · ⚑ קו הגמר</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>טבלת מקטעים</h2>
+    <div class="tablewrap">
+      <table id="segTable">
+        <thead>
+          <tr>
+            <th>ק״מ</th><th>מקטע</th><th>שיפוע</th><th>סוג</th>
+            <th>קצב יעד<br>(לק״מ)</th><th>זמן מקטע</th><th>זמן מצטבר</th>
+            <th>דופק יעד</th><th>ג׳ל</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>תזמון תזונה והשתייה</h2>
+    <div id="fuelPlan"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>אסטרטגיה למסלול מדריד</h2>
+    <ul class="notes">
+      <li><b>צא בשליטה.</b> החצי הראשון יורד/מתגלגל — קל "לשרוף" דקות. רוץ במחשבה על <b>מאמץ</b>, לא על שעון; אל תרדוף קצב בירידות.</li>
+      <li><b>הזהר מ"הקיר".</b> ק״מ 33–39 מטפסים, כולל עליית קסטיינה. שמור כוח לקטע הזה — שם המרתון מוכרע.</li>
+      <li><b>עליות — מאמץ אחיד.</b> תן לקצב להאט באופן טבעי בעליות (כ-5–10 ש׳/ק״מ) במקום לדחוף בכוח. בירידות תן לרגליים לזרום בלי לבלום ובלי להאיץ מדי.</li>
+      <li><b>גובה ומזג אוויר.</b> מדריד יושבת ~650 מ׳ מעל הים והאפריל עלול להיות חם — שתה לפי צמא + אלקטרוליטים, והתחל את הג׳ל הראשון מוקדם ושמור על קצב פחמימות אחיד לכל אורך המסלול.</li>
+      <li><b>פחמימות.</b> חלק את הג׳לים בקצב אחיד; שטוף תמיד עם מים, לא עם משקה איזוטוני, כדי למנוע בעיות בטן.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer>
+  פרופיל הגובה מבוסס על אופי המסלול המתועד והוא <b>משוער להמחשה</b> — לדיוק מלא החליפו בנתוני ה-GPX הרשמיים.<br>
+  מקורות:
+  <a href="https://rocknrollmadridrun.com/course/?lang=en" target="_blank" rel="noopener">המסלול הרשמי</a> ·
+  <a href="https://marathon-index.com/races/madrid-marathon/course/" target="_blank" rel="noopener">Marathon Index</a> ·
+  <a href="https://www.marathons.com/en/save-the-date/madrid-marathon-what-is-the-elevation-gain-and-how-can-you-optimize-your-race-strategy/" target="_blank" rel="noopener">Marathons.com</a>
+</footer>
+
+<script>
+/* ---------- נתוני המסלול ----------
+   נקודות גובה משוערות (ק״מ → מטרים מעל הים) המשקפות את אופי מסלול מדריד:
+   חצי ראשון יורד אל עבר הנהר, נקודה נמוכה סביב ק״מ 21, ואז טיפוס חזרה
+   עם "קיר" סביב ק״מ 36–39. ניתן להחליף בקלות בנתוני GPX רשמיים. */
+const POINTS = [
+  {km:0.0,  elev:700}, {km:3.0,  elev:684}, {km:6.0,  elev:667},
+  {km:9.0,  elev:654}, {km:12.0, elev:646}, {km:15.0, elev:630},
+  {km:18.0, elev:611}, {km:21.0, elev:600}, {km:24.0, elev:616},
+  {km:27.0, elev:636}, {km:30.0, elev:654}, {km:33.0, elev:647},
+  {km:36.0, elev:665}, {km:39.0, elev:700}, {km:42.195, elev:690}
+];
+const NAMES = [
+  "פלאסה דה קסטיליה — זינוק",
+  "פאסאו דה לה קסטיינה / ברנבאו",
+  "נואבוס מיניסטריוס ← סיבלס",
+  "אטוצ׳ה / רטירו",
+  "דרום העיר",
+  "ירידה לעבר נהר מנסנארס",
+  "גדת הנהר — חצי מרתון",
+  "תחילת העלייה חזרה",
+  "עלייה מתמשכת",
+  "שכונת סלמנקה",
+  "מקטעים מתגלגלים (false flat)",
+  "עלייה הדרגתית",
+  "“הקיר” — עליית קסטיינה",
+  "סיומת לקו הגמר"
+];
+
+/* בניית מקטעים עם שיפוע */
+const SEGMENTS = [];
+for(let i=0;i<POINTS.length-1;i++){
+  const a=POINTS[i], b=POINTS[i+1];
+  const dist=b.km-a.km;
+  const grade=((b.elev-a.elev)/(dist*1000))*100; // %
+  SEGMENTS.push({km0:a.km,km1:b.km,dist,grade,name:NAMES[i],e0:a.elev,e1:b.elev});
+}
+const TOTAL = POINTS[POINTS.length-1].km;
+
+/* ---------- עזרי פורמט ---------- */
+function parseClock(str){ // "h:m:s" or "m:s"
+  const p=String(str).trim().split(":").map(Number);
+  if(p.some(isNaN)||p.length<2) return null;
+  if(p.length===3) return p[0]*3600+p[1]*60+p[2];
+  return p[0]*60+p[1];
+}
+function fmtTime(sec){
+  sec=Math.round(sec);
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  const pad=n=>String(n).padStart(2,"0");
+  return h>0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+function fmtPace(sec){
+  sec=Math.round(sec);
+  const m=Math.floor(sec/60), s=sec%60;
+  return `${m}:${String(s).padStart(2,"0")}`;
+}
+
+/* ---------- מודל התאמת שיפוע (שניות/ק״מ) ---------- */
+function gradeAdjust(g){
+  if(g>=0) return g*7;                 // עלייה: +7 ש׳/ק״מ לכל 1%
+  return Math.max(g,-4)*4.5;           // ירידה: -4.5 ש׳/ק״מ לכל 1%, חסם ב-4%
+}
+
+/* ---------- חישוב דופק ---------- */
+function hrModel(maxHR,restHR){
+  let mar,lo,hi;
+  if(restHR && restHR>0 && restHR<maxHR){
+    const hrr=maxHR-restHR;
+    mar=restHR+0.82*hrr; lo=restHR+0.78*hrr; hi=restHR+0.88*hrr;
+  } else {
+    mar=0.85*maxHR; lo=0.80*maxHR; hi=0.90*maxHR;
+  }
+  return {mar,lo,hi};
+}
+
+/* ---------- חישוב ראשי ---------- */
+function compute(){
+  const mode=state.mode;
+  let goalSec;
+  if(mode==="pace"){
+    const p=parseClock(document.getElementById("goalPace").value);
+    if(!p) return;
+    goalSec=p*TOTAL;
+  } else {
+    goalSec=parseClock(document.getElementById("goalTime").value);
+    if(!goalSec) return;
+  }
+  const basePace=goalSec/TOTAL; // ש׳/ק״מ ממוצע
+  const maxHR=+document.getElementById("maxHR").value||185;
+  const restHR=+document.getElementById("restHR").value||0;
+  const carbsHr=+document.getElementById("carbsHr").value||60;
+  const gelCarbs=+document.getElementById("gelCarbs").value||22;
+
+  // התאמות שיפוע + ממוצע משוקלל (לשמירה על זמן הסיום)
+  let wsum=0;
+  SEGMENTS.forEach(s=>{ s.adj=gradeAdjust(s.grade); wsum+=s.adj*s.dist; });
+  const wavg=wsum/TOTAL;
+
+  let cum=0;
+  const bnd=[{km:0,cum:0}];
+  const hr=hrModel(maxHR,restHR);
+  SEGMENTS.forEach(s=>{
+    s.pace=basePace+(s.adj-wavg);
+    s.time=s.pace*s.dist;
+    cum+=s.time; s.cum=cum;
+    bnd.push({km:s.km1,cum});
+    // דופק יעד למקטע
+    const nudge=Math.max(-3,Math.min(4,s.grade*1.4));
+    s.hr=Math.round(Math.max(hr.lo,Math.min(hr.hi,hr.mar+nudge)));
+  });
+
+  // ----- תזמון ג׳לים -----
+  const totalHr=goalSec/3600;
+  const totalCarbs=carbsHr*totalHr;
+  const numGels=Math.max(1,Math.ceil(totalCarbs/gelCarbs));
+  const interval=goalSec/numGels;
+  const kmAtTime=t=>{
+    for(let i=0;i<bnd.length-1;i++){
+      if(t<=bnd[i+1].cum){
+        const seg=SEGMENTS[i];
+        return seg.km0+(t-bnd[i].cum)/seg.pace;
+      }
+    }
+    return TOTAL;
+  };
+  const gels=[];
+  for(let k=1;k<=numGels;k++){
+    const t=(k-0.5)*interval;
+    gels.push({n:k,t,km:kmAtTime(t)});
+  }
+  // שיוך ג׳ל למקטע (לעמודת הטבלה)
+  SEGMENTS.forEach(s=>s.gels=[]);
+  gels.forEach(g=>{
+    const seg=SEGMENTS.find(s=>g.km>=s.km0&&g.km<s.km1)||SEGMENTS[SEGMENTS.length-1];
+    seg.gels.push(g.n);
+  });
+
+  render({goalSec,basePace,maxHR,restHR,hr,carbsHr,gelCarbs,numGels,totalCarbs,gels});
+}
+
+/* ---------- רינדור ---------- */
+function render(d){
+  // סיכום
+  const netElev=POINTS[POINTS.length-1].elev-POINTS[0].elev;
+  const summary=[
+    ["זמן סיום",fmtTime(d.goalSec)],
+    ["קצב ממוצע",fmtPace(d.basePace)+" /ק״מ"],
+    ["טווח דופק יעד",`${Math.round(d.hr.lo)}–${Math.round(d.hr.hi)}`],
+    ["סה״כ ג׳לים",d.numGels],
+    ["סה״כ פחמימות",Math.round(d.totalCarbs)+" ג׳"],
+    ["שינוי גובה נטו",(netElev>=0?"+":"")+netElev+" מ׳"]
+  ];
+  document.getElementById("summary").innerHTML=summary.map(
+    x=>`<div class="stat"><div class="v num">${x[1]}</div><div class="l">${x[0]}</div></div>`
+  ).join("");
+
+  // טבלה
+  const tb=document.querySelector("#segTable tbody");
+  tb.innerHTML=SEGMENTS.map(s=>{
+    const type=s.grade>0.25?["עלייה","b-up"]:s.grade<-0.25?["ירידה","b-down"]:["מישור","b-flat"];
+    const gtxt=s.gels.length?`🥤 ${s.gels.join(", ")}`:"";
+    return `<tr>
+      <td class="num">${s.km0.toFixed(1)}–${s.km1.toFixed(1)}</td>
+      <td class="name">${s.name}</td>
+      <td class="num">${s.grade>0?"+":""}${s.grade.toFixed(1)}%</td>
+      <td><span class="badge ${type[1]}">${type[0]}</span></td>
+      <td class="num">${fmtPace(s.pace)}</td>
+      <td class="num">${fmtTime(s.time)}</td>
+      <td class="num">${fmtTime(s.cum)}</td>
+      <td class="num">${s.hr}</td>
+      <td class="gelcell">${gtxt}</td>
+    </tr>`;
+  }).join("");
+
+  // תוכנית תזונה
+  document.getElementById("fuelPlan").innerHTML=`
+    <div class="tablewrap"><table>
+      <thead><tr><th>ג׳ל</th><th>זמן משוער</th><th>ק״מ משוער</th><th>פחמימות מצטברות</th></tr></thead>
+      <tbody>${d.gels.map(g=>`<tr>
+        <td class="num">#${g.n}</td>
+        <td class="num">${fmtTime(g.t)}</td>
+        <td class="num">${g.km.toFixed(1)}</td>
+        <td class="num">${g.n*d.gelCarbs} ג׳</td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+    <div class="hint">המלצה: ${d.carbsHr} ג׳ פחמימות לשעה · שטוף כל ג׳ל עם מים · הוסף אלקטרוליטים אם חם.</div>`;
+
+  drawChart(d.gels);
+}
+
+/* ---------- גרף פרופיל ---------- */
+function drawChart(gels){
+  const W=1000,H=320,pad={l:48,r:16,t:24,b:34};
+  const elevs=POINTS.map(p=>p.elev);
+  const minE=Math.min(...elevs)-10, maxE=Math.max(...elevs)+10;
+  const x=km=>pad.l+(km/TOTAL)*(W-pad.l-pad.r);
+  const y=e=>pad.t+(1-(e-minE)/(maxE-minE))*(H-pad.t-pad.b);
+
+  let svg="";
+  // צירים אופקיים
+  for(let km=0;km<=40;km+=5){
+    svg+=`<line x1="${x(km)}" y1="${pad.t}" x2="${x(km)}" y2="${H-pad.b}" stroke="#eef1f7"/>`;
+    svg+=`<text x="${x(km)}" y="${H-pad.b+18}" font-size="12" fill="#5b6472" text-anchor="middle">${km}</text>`;
+  }
+  for(let e=Math.ceil(minE/20)*20;e<=maxE;e+=20){
+    svg+=`<line x1="${pad.l}" y1="${y(e)}" x2="${W-pad.r}" y2="${y(e)}" stroke="#eef1f7"/>`;
+    svg+=`<text x="${pad.l-6}" y="${y(e)+4}" font-size="11" fill="#5b6472" text-anchor="end">${e}</text>`;
+  }
+
+  // אזורי עלייה/ירידה מוצללים
+  SEGMENTS.forEach(s=>{
+    const col=s.grade>0.25?"rgba(193,39,45,.10)":s.grade<-0.25?"rgba(46,125,87,.10)":"transparent";
+    if(col!=="transparent")
+      svg+=`<rect x="${x(s.km0)}" y="${pad.t}" width="${x(s.km1)-x(s.km0)}" height="${H-pad.t-pad.b}" fill="${col}"/>`;
+  });
+
+  // קו הגובה + מילוי
+  let line="", area=`${x(0)},${H-pad.b} `;
+  POINTS.forEach(p=>{ const px=x(p.km),py=y(p.elev); line+=`${px},${py} `; area+=`${px},${py} `; });
+  area+=`${x(TOTAL)},${H-pad.b}`;
+  svg+=`<polygon points="${area}" fill="rgba(27,58,107,.12)"/>`;
+  svg+=`<polyline points="${line}" fill="none" stroke="#1b3a6b" stroke-width="2.5"/>`;
+
+  // סמן חצי וקו גמר
+  const half=21.0975;
+  svg+=`<line x1="${x(half)}" y1="${pad.t}" x2="${x(half)}" y2="${H-pad.b}" stroke="#999" stroke-dasharray="4 4"/>`;
+  svg+=`<text x="${x(half)}" y="${pad.t-6}" font-size="12" fill="#444" text-anchor="middle">▲ חצי</text>`;
+  svg+=`<text x="${x(TOTAL)}" y="${pad.t-6}" font-size="12" fill="#444" text-anchor="end">⚑ סיום</text>`;
+
+  // נקודות ג׳ל
+  gels.forEach(g=>{
+    const gx=x(g.km);
+    // אינטרפולציית גובה
+    let ge=POINTS[POINTS.length-1].elev;
+    for(let i=0;i<POINTS.length-1;i++){
+      if(g.km<=POINTS[i+1].km){
+        const a=POINTS[i],b=POINTS[i+1];
+        ge=a.elev+(b.elev-a.elev)*((g.km-a.km)/(b.km-a.km));break;
+      }
+    }
+    const gy=y(ge);
+    svg+=`<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy-26}" stroke="#e8a33d" stroke-width="1.5"/>`;
+    svg+=`<circle cx="${gx}" cy="${gy-30}" r="9" fill="#e8a33d"/>`;
+    svg+=`<text x="${gx}" y="${gy-26}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${g.n}</text>`;
+    svg+=`<circle cx="${gx}" cy="${gy}" r="3" fill="#e8a33d"/>`;
+  });
+
+  document.getElementById("chart").innerHTML=svg;
+}
+
+/* ---------- אירועים ---------- */
+const state={mode:"time"};
+document.getElementById("modeToggle").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  state.mode=b.dataset.mode;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle("active",x===b));
+  document.getElementById("timeField").style.display=state.mode==="time"?"":"none";
+  document.getElementById("paceField").style.display=state.mode==="pace"?"":"none";
+  compute();
+});
+document.getElementById("presets").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  state.mode="time";
+  document.querySelectorAll("#modeToggle button").forEach(x=>x.classList.toggle("active",x.dataset.mode==="time"));
+  document.getElementById("timeField").style.display="";
+  document.getElementById("paceField").style.display="none";
+  document.getElementById("goalTime").value=b.dataset.t;
+  compute();
+});
+["goalTime","goalPace","maxHR","restHR","carbsHr","gelCarbs"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",compute);
+});
+compute();
+</script>
+</body>
+</html>
